@@ -30,6 +30,36 @@ function roll = Roll(n,sides)
 pd = DiceDist(n,sides)
 roll = random(pd,1,n)
 end
-function pd = DiceDist(n,sides)
+
+
+
+
+
+
+
+
+% Takes input of number of dice and number of sides of those dice
+% To add: using different dice, using weighted dice
+function pd = DiceDist(numberOfDice,sides)
+probabilities = {}
+for i = 1:numberOfDice
+probabilities{i} = 1/sides * ones(1,sides)
 end
 
+p_sum = probabilities{1};
+for i = 2 : length(probabilities)
+p_sum = conv(p_sum, probabilities{i});
+end
+
+sum_vals = (numberOfDice) : (sides * numberOfDice);
+
+
+
+bar(sum_vals, p_sum)
+title('Distribution of the Sum of Two Dice')
+xlabel('Sum')
+ylabel('Probability')
+
+pd = makedist('multinomial', 'probabilities', p_sum)
+
+end
