@@ -36,7 +36,7 @@ end
 
 
 
-
+pd = DiceDist(100,100)
 
 % Takes input of number of dice and number of sides of those dice
 % To add: using different dice, using weighted dice
@@ -53,10 +53,8 @@ end
 
 sum_vals = (numberOfDice) : (sides * numberOfDice);
 
-
-
 bar(sum_vals, p_sum)
-title('Distribution of the Sum of Two Dice')
+title('Distribution of the dices')
 xlabel('Sum')
 ylabel('Probability')
 
