@@ -34,14 +34,28 @@ clc
 % p = Points(r);
 % g = TakeTurn(0,10)
 % [sh,w] = Simulate(3,[10,20,30],100)
-function roll = Roll(n,sides)
+function roll = Roll(n,sides,probDist)
     arguments
         %edit default roll parameters
         n = 2
         sides = 6 
+        probDist = []
+      
     end
-    pd = DiceDist(1,sides);
-    roll = random(pd,1,n);
+    persistent cashedPD cashedSides
+    
+    if ~isempty(probDist)
+        roll = random(probDist, 1, n);
+        return
+    end
+
+    if isempty(cashedPD) || isempty(cashedSides) || cashedSides ~= sides
+        cashedPD = DiceDist(1, sides);
+        cashedSides = sides;
+    end
+
+    %pd = DiceDist(1,sides);
+    roll = random(cashedPD,1,n);
 end
 function pd = DiceDist(numberOfDice,sides)
     % Takes input of number of dice and number of sides of those dice
@@ -112,11 +126,11 @@ end
 sweepRange = 1:100;
 targetScore = 100;
 realizationCount = 100;
-
+peaceOfMind = 1;
 n = numel(sweepRange);
 
 % Generate parameter combinations
-[J,K] = meshgrid(sweepRange(1:end-1), sweepRange(1:end-1));
+[J,K] = meshgrid(sweepRange(1:end), sweepRange(1:end));
 
 % Preallocate temporary results
 results = zeros(numel(J),1);
@@ -131,6 +145,8 @@ parfor c = 1:numel(J)
 
     for i = 1:realizationCount
         [~,winners(i)] = Simulate(2,[j,k],targetScore);
+        
+
     end
 
     wins1 = nnz(winners == 1);
@@ -155,8 +171,10 @@ end
 maxRatio = max(winRatios(:));
 [x,y] = find(winRatios == maxRatio);
 
-disp(winRatios)
+%disp(winRatios)
 disp([x,y])
+
+
 
 %%% My unoptimized parameter sweep (takes ~16 times longer)
 % sweepRange = 1:100;
